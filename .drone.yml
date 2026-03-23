@@ -40,6 +40,10 @@ steps:
       tags:
         - latest
         - ${DRONE_COMMIT_SHA:0:8}
+      custom_dns:
+        - 8.8.8.8
+        - 1.1.1.1
+      network: host
       insecure: true
     when:
       branch: [main]
