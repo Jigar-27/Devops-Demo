@@ -32,7 +32,7 @@ steps:
       - php artisan test --env=testing
 
   - name: build-and-push
-    image: plugins/docker
+    image: plugins/kaniko
     settings:
       registry: 10.80.30.83:5050
       repo: 10.80.30.83:5050/laravel-app
@@ -40,13 +40,8 @@ steps:
       tags:
         - latest
         - ${DRONE_COMMIT_SHA:0:8}
-      custom_dns:
-        - 8.8.8.8
-        - 1.1.1.1
-      network: host
-      mtu: 1400
-      bip: 192.168.12.1/24
       insecure: true
+      skip_tls_verify: true
     when:
       branch: [main]
 
