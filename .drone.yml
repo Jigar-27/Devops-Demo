@@ -34,7 +34,6 @@ steps:
   - name: build-and-push
     image: plugins/kaniko
     settings:
-      registry: 10.80.30.83:5050
       repo: 10.80.30.83:5050/laravel-app
       dockerfile: devops/Dockerfile.php
       tags:
