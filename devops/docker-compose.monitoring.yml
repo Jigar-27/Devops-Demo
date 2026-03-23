@@ -1,0 +1,38 @@
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    ports: ["9090:9090"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    networks: [app_network, monitoring]
+
+  grafana:
+    image: grafana/grafana:latest
+    ports: ["3001:3000"]
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+    volumes: [grafana_data:/var/lib/grafana]
+    depends_on: [prometheus, loki]
+    networks: [monitoring]
+
+  loki:
+    image: grafana/loki:latest
+    ports: ["3100:3100"]
+    networks: [monitoring, app_network]
+
+  promtail:
+    image: grafana/promtail:latest
+    volumes:
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - ./promtail.yml:/etc/promtail/config.yml
+    networks: [monitoring]
+
+networks:
+  app_network:
+    external: true
+  monitoring:
+    name: monitoring_network
+
+volumes:
+  grafana_data:

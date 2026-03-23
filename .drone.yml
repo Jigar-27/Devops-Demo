@@ -1,0 +1,45 @@
+kind: pipeline
+type: docker
+name: laravel-pipeline
+
+steps:
+  - name: composer-install
+    image: composer:2
+    commands:
+      - composer install --no-dev --optimize-autoloader
+
+  - name: lint
+    image: php:8.4-cli
+    commands:
+      - find app -name "*.php" -exec php -l {} \;
+
+  - name: test
+    image: php:8.4-cli
+    environment:
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ":memory:"
+    commands:
+      - php -r "copy('.env.example', '.env');"
+      - php artisan key:generate
+      - php artisan test --env=testing
+
+  - name: build-and-push
+    image: plugins/docker
+    settings:
+      registry: registry:5000
+      repo: registry:5000/laravel-app
+      dockerfile: devops/Dockerfile.php
+      tags:
+        - latest
+        - ${DRONE_COMMIT_SHA:0:8}
+      insecure: true
+    when:
+      branch: [main]
+
+  - name: notify-success
+    image: alpine
+    commands:
+      - echo "Pipeline passed for commit ${DRONE_COMMIT_SHA:0:8}"
+    when:
+      status: [success]
