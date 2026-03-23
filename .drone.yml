@@ -32,15 +32,9 @@ steps:
       - php artisan test --env=testing
 
   - name: build-and-push
-    image: plugins/kaniko
-    settings:
-      repo: 10.80.30.83:5050/laravel-app
-      dockerfile: devops/Dockerfile.php
-      tags:
-        - latest
-        - ${DRONE_COMMIT_SHA:0:8}
-      insecure: true
-      skip_tls_verify: true
+    image: gcr.io/kaniko-project/executor:debug
+    commands:
+      - /kaniko/executor --context $PWD --dockerfile $PWD/devops/Dockerfile.php --destination 10.80.30.83:5050/laravel-app:latest --destination 10.80.30.83:5050/laravel-app:${DRONE_COMMIT_SHA:0:8} --insecure --skip-tls-verify
     when:
       branch: [main]
 
