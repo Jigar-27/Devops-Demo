@@ -10,7 +10,7 @@ steps:
   - name: composer-install
     image: composer:2
     commands:
-      - composer install --no-dev --optimize-autoloader
+      - composer install --optimize-autoloader
 
   - name: lint
     image: php:8.4-cli
@@ -31,8 +31,8 @@ steps:
   - name: build-and-push
     image: plugins/docker
     settings:
-      registry: registry:5000
-      repo: registry:5000/laravel-app
+      registry: 10.80.30.83:5050
+      repo: 10.80.30.83:5050/laravel-app
       dockerfile: devops/Dockerfile.php
       tags:
         - latest
