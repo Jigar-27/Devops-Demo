@@ -6,6 +6,7 @@ services:
     ports:
       - "6443:6443"   # kubectl API
       - "8082:80"     # ingress HTTP
+      - "30080:30080" # laravel nodeport
     volumes:
       - k3s_server:/var/lib/rancher/k3s
     environment:

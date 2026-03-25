@@ -28,6 +28,34 @@ services:
       - ./promtail.yml:/etc/promtail/config.yml
     networks: [monitoring]
 
+  nginx-exporter:
+    image: nginx/nginx-prometheus-exporter:latest
+    command: ["-nginx.scrape-uri=http://nginx:80/stub_status"]
+    networks: [monitoring, app_network]
+    depends_on: [nginx]
+
+  mysql-exporter:
+    image: prom/mysqld-exporter:latest
+    volumes:
+      - ./.my.cnf:/.my.cnf:ro
+    networks: [monitoring, app_network]
+    depends_on: [mysql]
+    command: ["--config.my-cnf=/.my.cnf"]
+
+  redis-exporter:
+    image: oliver006/redis_exporter:latest
+    environment:
+      - REDIS_ADDR=redis:6379
+    networks: [monitoring, app_network]
+    depends_on: [redis]
+
+  php-fpm-exporter:
+    image: hipages/php-fpm_exporter:latest
+    environment:
+      - PHP_FPM_SCRAPE_URI=tcp://php:9000/status
+    networks: [monitoring, app_network]
+    depends_on: [php]
+
 networks:
   app_network:
     external: true
